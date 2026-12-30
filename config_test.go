@@ -86,3 +86,18 @@ func TestNoConfigFile(t *testing.T) {
 	assert.Equal("udp", c.Destination.Protocol)
 	assert.Equal("", c.Destination.Token)
 }
+
+func TestValidateDestinationProtocol(t *testing.T) {
+	c := &Config{NewFileCheckInterval: time.Second}
+	c.Destination.Host = "localhost"
+	for _, protocol := range []string{"udp", "tcp", "tls"} {
+		c.Destination.Protocol = protocol
+		assert.NoError(t, c.Validate())
+	}
+
+	c.Destination.Protocol = "upd"
+	err := c.Validate()
+	if assert.Error(t, err) {
+		assert.Contains(t, err.Error(), "upd")
+	}
+}

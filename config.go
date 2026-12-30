@@ -227,6 +227,12 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("No destination hostname specified")
 	}
 
+	switch c.Destination.Protocol {
+	case "udp", "tcp", "tls":
+	default:
+		return fmt.Errorf("invalid destination protocol %q: expected udp, tcp or tls", c.Destination.Protocol)
+	}
+
 	if c.NewFileCheckInterval < 1*time.Second {
 		return fmt.Errorf("new_file_check_interval is too small, try setting >= 1")
 	}
